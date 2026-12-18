@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-soft: #eef2ff;
+  --color-accent: #06b6d4;
+  --color-accent-ink: #0e7490;
+  --radius-card: 12px;
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-slate-50 font-sans text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200;
+}
+
+h1, h2, h3 {
+  @apply font-display text-slate-900 dark:text-white;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-primary dark:outline-indigo-300;
+}
+
+@utility card {
+  @apply rounded-card border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900;
+}
+
+@utility btn {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-card px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply bg-primary text-white hover:bg-primary-hover;
+}
+
+@utility btn-ghost {
+  @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+}
+
+@utility field {
+  @apply w-full rounded-card border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-400;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+}
+
+@utility muted {
+  @apply text-slate-600 dark:text-slate-400;
+}
+
+.prose-answer p { margin: 0.5rem 0; }
+.prose-answer ul, .prose-answer ol { margin: 0.5rem 0; padding-left: 1.25rem; }
+.prose-answer ul { list-style: disc; }
+.prose-answer ol { list-style: decimal; }
+.prose-answer li { margin: 0.2rem 0; }
+.prose-answer h1, .prose-answer h2, .prose-answer h3 { font-weight: 700; margin: 0.75rem 0 0.25rem; }
+.prose-answer code { font-size: 0.85em; padding: 0.1rem 0.3rem; border-radius: 0.35rem; background: rgb(148 163 184 / 0.18); }
+.prose-answer pre { overflow-x: auto; padding: 0.75rem; border-radius: 0.75rem; background: rgb(148 163 184 / 0.15); }
+.prose-answer table { display: block; overflow-x: auto; border-collapse: collapse; }
+.prose-answer th, .prose-answer td { border: 1px solid rgb(148 163 184 / 0.4); padding: 0.25rem 0.5rem; }
+.prose-answer a { text-decoration: underline; }

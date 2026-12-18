@@ -1,0 +1,25 @@
+{
+ "questions": 25,
+ "rows": [
+  {
+   "method": "BM25 only",
+   "hitRate": 0.96,
+   "mrr": 0.7367
+  },
+  {
+   "method": "Vector only",
+   "hitRate": 0.96,
+   "mrr": 0.7433
+  },
+  {
+   "method": "Hybrid (RRF)",
+   "hitRate": 0.96,
+   "mrr": 0.8067
+  },
+  {
+   "method": "Hybrid + MMR (app default)",
+   "hitRate": 0.96,
+   "mrr": 0.7833
+  }
+ ]
+}

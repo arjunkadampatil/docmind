@@ -1,0 +1,288 @@
+{
+ "questions": 25,
+ "topK": 6,
+ "chunks": 62,
+ "chunksPerDoc": {
+  "sample-candle": 19,
+  "sample-photosynthesis": 33,
+  "sample-readme": 10
+ },
+ "rows": [
+  {
+   "method": "BM25 only",
+   "hits": 24,
+   "hitRate": 0.96,
+   "mrr": 0.7367
+  },
+  {
+   "method": "Vector only",
+   "hits": 24,
+   "hitRate": 0.96,
+   "mrr": 0.7433
+  },
+  {
+   "method": "Hybrid (RRF)",
+   "hits": 24,
+   "hitRate": 0.96,
+   "mrr": 0.8067
+  },
+  {
+   "method": "Hybrid + MMR (app default)",
+   "hits": 24,
+   "hitRate": 0.96,
+   "mrr": 0.7833
+  }
+ ],
+ "perQuestion": [
+  {
+   "id": 1,
+   "question": "How are the candles called dips made?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 2,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 2,
+   "question": "Which old candle had been sunk in the sea for many years and still burned?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 2,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 3,
+   "question": "How is tallow turned into stearic acid for stearin candles?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 4,
+   "question": "Can a wax candle be made by casting it in a mould?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 5,
+   "question": "Why does Faraday say the fluted, decorated candles are bad candles?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 2,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 6,
+   "question": "Why does a burning candle form a cup at the top?",
+   "ranks": {
+    "BM25 only": 2,
+    "Vector only": 1,
+    "Hybrid (RRF)": 2,
+    "Hybrid + MMR (app default)": 2
+   }
+  },
+  {
+   "id": 7,
+   "question": "How does the melted fuel get up the wick to the flame?",
+   "ranks": {
+    "BM25 only": 3,
+    "Vector only": null,
+    "Hybrid (RRF)": 6,
+    "Hybrid + MMR (app default)": 4
+   }
+  },
+  {
+   "id": 8,
+   "question": "Why does the flame not burn all the way down the side of the wick?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 9,
+   "question": "What surprising thing does the shadow of a candle flame show?",
+   "ranks": {
+    "BM25 only": 2,
+    "Vector only": 3,
+    "Hybrid (RRF)": 2,
+    "Hybrid + MMR (app default)": 2
+   }
+  },
+  {
+   "id": 10,
+   "question": "In the game of snapdragon, what makes the flame break into tongues?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 11,
+   "question": "Where does photosynthesis take place in plant and algae cells?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 2,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 12,
+   "question": "Why are most plants green?",
+   "ranks": {
+    "BM25 only": 2,
+    "Vector only": 2,
+    "Hybrid (RRF)": 2,
+    "Hybrid + MMR (app default)": 3
+   }
+  },
+  {
+   "id": 13,
+   "question": "Which enzyme captures carbon dioxide in the Calvin cycle?",
+   "ranks": {
+    "BM25 only": 2,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 14,
+   "question": "How efficiently do plants usually convert light into chemical energy?",
+   "ranks": {
+    "BM25 only": 2,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 15,
+   "question": "When do CAM plants such as cacti fix carbon dioxide?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 16,
+   "question": "How old are the oldest fossils thought to be of photosynthetic organisms?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 17,
+   "question": "Who showed with isotopes that the oxygen released in photosynthesis comes from water?",
+   "ranks": {
+    "BM25 only": 3,
+    "Vector only": 2,
+    "Hybrid (RRF)": 2,
+    "Hybrid + MMR (app default)": 2
+   }
+  },
+  {
+   "id": 18,
+   "question": "Who proposed the term photosynthesis, and when?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 19,
+   "question": "What are the four main factors that influence photosynthesis?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 20,
+   "question": "Why is the RuBisCO salvage pathway called photorespiration?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 21,
+   "question": "Which embedding model does DocMind use and how large are its vectors?",
+   "ranks": {
+    "BM25 only": null,
+    "Vector only": 4,
+    "Hybrid (RRF)": null,
+    "Hybrid + MMR (app default)": null
+   }
+  },
+  {
+   "id": 22,
+   "question": "What does DocMind send to the server when I ask a question?",
+   "ranks": {
+    "BM25 only": 1,
+    "Vector only": 2,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 23,
+   "question": "How are the BM25 and vector results combined?",
+   "ranks": {
+    "BM25 only": 2,
+    "Vector only": 2,
+    "Hybrid (RRF)": 2,
+    "Hybrid + MMR (app default)": 4
+   }
+  },
+  {
+   "id": 24,
+   "question": "How many chat requests can one IP make?",
+   "ranks": {
+    "BM25 only": 2,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
+   }
+  },
+  {
+   "id": 25,
+   "question": "What is the largest file I can upload?",
+   "ranks": {
+    "BM25 only": 4,
+    "Vector only": 1,
+    "Hybrid (RRF)": 2,
+    "Hybrid + MMR (app default)": 4
+   }
+  }
+ ]
+}

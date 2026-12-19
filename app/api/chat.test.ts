@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildUserMessage, callGemini, createLimiter, GET, limiter, NOT_FOUND, POST, SYSTEM_PROMPT, TIMEOUT_MESSAGE, TIMEOUTS, validate } from './chat';
+import { buildUserMessage, callGemini, createLimiter, GET, limiter, MODELS, NOT_FOUND, POST, SYSTEM_PROMPT, TIMEOUT_MESSAGE, TIMEOUTS, validate } from './chat';
 
 const context = { title: 'Candle', page: 4, text: 'The ascending current of air keeps the edge of the cup cool.' };
 const body = { question: 'Why is there a cup?', mode: 'qa', contexts: [context], history: [{ role: 'user', text: 'hi' }, { role: 'assistant', text: 'hello' }] };
@@ -75,6 +75,7 @@ describe('POST /api/chat', () => {
     vi.stubGlobal('fetch', fetchMock);
     const res = await post(body);
     expect(res.status).toBe(200);
+    expect(res.headers.get('x-docmind-model')).toBe(MODELS.primary);
     expect(res.headers.get('content-type')).toContain('text/event-stream');
     expect(await readAll(res)).toEqual([{ delta: 'The cup forms ' }, { delta: 'because the edge stays cool [1].' }, { done: true }]);
 
@@ -120,6 +121,22 @@ describe('POST /api/chat', () => {
       expect(await readAll(res)).toEqual([{ error: TIMEOUT_MESSAGE }]);
     });
 
+    it('switches to Flash-Lite when the main model is slow to start, without thinkingConfig', async () => {
+      TIMEOUTS.upstreamMs = 5000;
+      TIMEOUTS.primaryMs = 20;
+      const fetchMock = vi.fn((url: string, init: RequestInit) =>
+        url.includes(MODELS.primary) ? new Promise<Response>((_, reject) => onAbort(init, reject)) : Promise.resolve(geminiSse('Quick answer [1].')),
+      );
+      vi.stubGlobal('fetch', fetchMock);
+      const res = await post(body);
+      TIMEOUTS.primaryMs = 6_000;
+      expect(res.headers.get('x-docmind-model')).toBe(MODELS.fallback);
+      expect(await readAll(res)).toEqual([{ delta: 'Quick answer [1].' }, { done: true }]);
+      const [url, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+      expect(url).toContain(`${MODELS.fallback}:streamGenerateContent`);
+      expect(JSON.parse(init.body as string).generationConfig).toEqual({ temperature: 0.2, maxOutputTokens: 1024 });
+    });
+
     it('returns a 504 with a message when Gemini does not respond at all', async () => {
       vi.stubGlobal('fetch', (_url: string, init: RequestInit) => new Promise<Response>((_, reject) => onAbort(init, reject)));
       const res = await post(body);
@@ -158,6 +175,15 @@ describe('POST /api/chat', () => {
     expect(res.status).toBe(429);
     expect(await res.json()).toMatchObject({ code: 'rate' });
     expect((await post(body, { 'x-forwarded-for': '5.6.7.8' })).status).toBe(200);
+  });
+
+  it('falls back to Flash-Lite when the main model is over quota', async () => {
+    const fetchMock = vi.fn(async (url: string) => (url.includes(MODELS.primary) ? new Response('{}', { status: 429 }) : geminiSse('From lite [1].')));
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await post(body);
+    expect(res.headers.get('x-docmind-model')).toBe(MODELS.fallback);
+    expect(await readAll(res)).toEqual([{ delta: 'From lite [1].' }, { done: true }]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('shows a friendly message when the free quota is used up', async () => {

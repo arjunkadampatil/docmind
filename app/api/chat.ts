@@ -58,8 +58,11 @@ export function buildUserMessage(mode: ChatMode, question: string, contexts: Con
 }
 
 // ---- Gemini ----
-const MODEL = 'gemini-flash-latest';
-export const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:streamGenerateContent?alt=sse`;
+// gemini-flash-latest writes better answers but its latency on the free tier swings from 2 s to over 60 s, so
+// when it has not started answering within a few seconds the request moves to Flash-Lite, which answers in under 1 s.
+export const MODELS = { primary: 'gemini-flash-latest', fallback: 'gemini-flash-lite-latest' };
+const streamUrl = (model: string) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`;
+export const GEMINI_URL = streamUrl(MODELS.primary);
 
 export interface GeminiContent { role: 'user' | 'model'; parts: Array<{ text: string }> }
 
@@ -110,10 +113,38 @@ export async function* geminiText(res: Response): AsyncGenerator<string> {
 export const LIMITS = { question: 1000, contexts: 12, contextChars: 4000, totalChars: 32_000, turns: 6, turnChars: 2000 };
 export const limiter = createLimiter(15, 10 * 60 * 1000);
 // Stop waiting for Gemini well before Vercel's 60 s function limit, so the user gets a message instead of a 504.
-export const TIMEOUTS = { upstreamMs: 45_000 };
+export const TIMEOUTS = { upstreamMs: 45_000, primaryMs: 6_000 };
 export const TIMEOUT_MESSAGE = 'The AI took too long to answer. Please try again.';
-// Answers are written straight away: "thinking" would delay the first streamed word by tens of seconds.
-export const generationConfig = (mode: ChatMode) => ({ temperature: 0.2, maxOutputTokens: mode === 'qa' ? 1024 : 2048, thinkingConfig: { thinkingBudget: 0 } });
+// The main model is asked to answer straight away: "thinking" would delay the first streamed word.
+// Flash-Lite rejects thinkingBudget, and does not need it.
+export const generationConfig = (mode: ChatMode, model = MODELS.primary) => ({
+  temperature: 0.2,
+  maxOutputTokens: mode === 'qa' ? 1024 : 2048,
+  ...(model === MODELS.primary ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+});
+
+type Prompt = { systemInstruction: { parts: Array<{ text: string }> }; contents: GeminiContent[] };
+
+// Gives the main model TIMEOUTS.primaryMs to start answering (or fail with 429/503), then uses the fallback model.
+export async function askGemini(key: string, prompt: Prompt, mode: ChatMode, signal: AbortSignal): Promise<{ res: Response; model: string }> {
+  const quick = new AbortController();
+  const stop = () => quick.abort();
+  signal.addEventListener('abort', stop);
+  const timer = setTimeout(stop, TIMEOUTS.primaryMs);
+  try {
+    const res = await callGemini(key, { ...prompt, generationConfig: generationConfig(mode) }, { retries: 0, signal: quick.signal });
+    clearTimeout(timer);
+    // The overall timeout still reaches this answer's stream through `stop`.
+    if (res.status !== 429 && res.status !== 503) return { res, model: MODELS.primary };
+    await res.body?.cancel();
+  } catch (e) {
+    clearTimeout(timer);
+    if (signal.aborted) throw e;
+  }
+  signal.removeEventListener('abort', stop);
+  const res = await callGemini(key, { ...prompt, generationConfig: generationConfig(mode, MODELS.fallback) }, { signal, url: streamUrl(MODELS.fallback) });
+  return { res, model: MODELS.fallback };
+}
 
 const MODES: ChatMode[] = ['qa', 'summary', 'quiz'];
 
@@ -167,11 +198,8 @@ export async function POST(request: Request): Promise<Response> {
   ];
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), TIMEOUTS.upstreamMs);
-  const upstream = await callGemini(
-    key,
-    { systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents, generationConfig: generationConfig(v.mode) },
-    { signal: abort.signal },
-  ).catch(() => null);
+  const answer = await askGemini(key, { systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents }, v.mode, abort.signal).catch(() => null);
+  const upstream = answer?.res ?? null;
 
   if (!upstream || !upstream.ok || !upstream.body) clearTimeout(timer);
   if (!upstream && abort.signal.aborted) return json({ error: TIMEOUT_MESSAGE, code: 'timeout' }, 504);
@@ -199,7 +227,9 @@ export async function POST(request: Request): Promise<Response> {
       }
     },
   });
-  return new Response(stream, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' } });
+  return new Response(stream, {
+    headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no', 'x-docmind-model': answer!.model },
+  });
 }
 
 export async function GET(): Promise<Response> {

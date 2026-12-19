@@ -69,12 +69,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function callGemini(
   key: string,
   body: { systemInstruction: { parts: Array<{ text: string }> }; contents: GeminiContent[]; generationConfig: Record<string, unknown> },
-  opts: { retries?: number; baseDelayMs?: number; url?: string } = {},
+  opts: { retries?: number; baseDelayMs?: number; url?: string; signal?: AbortSignal } = {},
 ): Promise<Response> {
-  const { retries = 3, baseDelayMs = 1000, url = GEMINI_URL } = opts;
+  const { retries = 3, baseDelayMs = 1000, url = GEMINI_URL, signal } = opts;
   let res: Response | null = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
-    res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
+    res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body), signal });
     if (res.status !== 429 && res.status !== 503) return res;
     if (attempt === retries) break;
     const retryAfter = Number(res.headers.get('retry-after'));
@@ -109,6 +109,11 @@ export async function* geminiText(res: Response): AsyncGenerator<string> {
 
 export const LIMITS = { question: 1000, contexts: 12, contextChars: 4000, totalChars: 32_000, turns: 6, turnChars: 2000 };
 export const limiter = createLimiter(15, 10 * 60 * 1000);
+// Stop waiting for Gemini well before Vercel's 60 s function limit, so the user gets a message instead of a 504.
+export const TIMEOUTS = { upstreamMs: 45_000 };
+export const TIMEOUT_MESSAGE = 'The AI took too long to answer. Please try again.';
+// Answers are written straight away: "thinking" would delay the first streamed word by tens of seconds.
+export const generationConfig = (mode: ChatMode) => ({ temperature: 0.2, maxOutputTokens: mode === 'qa' ? 1024 : 2048, thinkingConfig: { thinkingBudget: 0 } });
 
 const MODES: ChatMode[] = ['qa', 'summary', 'quiz'];
 
@@ -160,12 +165,16 @@ export async function POST(request: Request): Promise<Response> {
     ...v.history.map((t) => ({ role: t.role === 'user' ? ('user' as const) : ('model' as const), parts: [{ text: t.text }] })),
     { role: 'user', parts: [{ text: buildUserMessage(v.mode, v.question, v.contexts) }] },
   ];
-  const upstream = await callGemini(key, {
-    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-    contents,
-    generationConfig: { temperature: 0.2, maxOutputTokens: v.mode === 'qa' ? 4096 : 8192 },
-  }).catch(() => null);
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), TIMEOUTS.upstreamMs);
+  const upstream = await callGemini(
+    key,
+    { systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents, generationConfig: generationConfig(v.mode) },
+    { signal: abort.signal },
+  ).catch(() => null);
 
+  if (!upstream || !upstream.ok || !upstream.body) clearTimeout(timer);
+  if (!upstream && abort.signal.aborted) return json({ error: TIMEOUT_MESSAGE, code: 'timeout' }, 504);
   if (!upstream) return json({ error: 'Could not reach the AI service. Check your connection and try again.', code: 'network' }, 502);
   if (upstream.status === 429) {
     return json({ error: "The free AI quota is used up for now. Please try again in a minute (or tomorrow if the daily limit is reached).", code: 'quota' }, 429);
@@ -176,12 +185,16 @@ export async function POST(request: Request): Promise<Response> {
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
+      // An SSE comment right away, so the browser knows the answer is on its way.
+      controller.enqueue(encoder.encode(': answering\n\n'));
       try {
         for await (const delta of geminiText(upstream)) controller.enqueue(encoder.encode(sse({ delta })));
         controller.enqueue(encoder.encode(sse({ done: true })));
       } catch {
-        controller.enqueue(encoder.encode(sse({ error: 'The answer was interrupted. Please try again.' })));
+        const error = abort.signal.aborted ? TIMEOUT_MESSAGE : 'The answer was interrupted. Please try again.';
+        controller.enqueue(encoder.encode(sse({ error })));
       } finally {
+        clearTimeout(timer);
         controller.close();
       }
     },

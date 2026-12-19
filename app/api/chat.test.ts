@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildUserMessage, callGemini, createLimiter, GET, limiter, NOT_FOUND, POST, SYSTEM_PROMPT, validate } from './chat';
+import { buildUserMessage, callGemini, createLimiter, GET, limiter, NOT_FOUND, POST, SYSTEM_PROMPT, TIMEOUT_MESSAGE, TIMEOUTS, validate } from './chat';
 
 const context = { title: 'Candle', page: 4, text: 'The ascending current of air keeps the edge of the cup cool.' };
 const body = { question: 'Why is there a cup?', mode: 'qa', contexts: [context], history: [{ role: 'user', text: 'hi' }, { role: 'assistant', text: 'hello' }] };
@@ -14,7 +14,10 @@ const geminiSse = (...texts: string[]) =>
 
 async function readAll(res: Response) {
   const text = await res.text();
-  return text.split('\n\n').filter(Boolean).map((e) => JSON.parse(e.replace(/^data: /, '')));
+  return text
+    .split('\n\n')
+    .filter((e) => e.startsWith('data: '))
+    .map((e) => JSON.parse(e.slice(6)));
 }
 
 beforeEach(() => {
@@ -82,7 +85,47 @@ describe('POST /api/chat', () => {
     expect(sent.systemInstruction.parts[0].text).toBe(SYSTEM_PROMPT);
     expect(sent.contents.map((c: { role: string }) => c.role)).toEqual(['user', 'model', 'user']);
     expect(sent.contents[2].parts[0].text).toContain(context.text);
-    expect(sent.generationConfig.temperature).toBe(0.2);
+    expect(sent.generationConfig).toEqual({ temperature: 0.2, maxOutputTokens: 1024, thinkingConfig: { thinkingBudget: 0 } });
+  });
+
+  it('turns thinking off and allows longer output for summaries and quizzes', async () => {
+    const fetchMock = vi.fn(async () => geminiSse('ok'));
+    vi.stubGlobal('fetch', fetchMock);
+    await (await post({ ...body, mode: 'quiz' })).text();
+    const sent = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(sent.generationConfig).toMatchObject({ maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } });
+  });
+
+  it('sends a heartbeat comment before the first answer text', async () => {
+    vi.stubGlobal('fetch', async () => geminiSse('Hi'));
+    expect((await (await post(body)).text()).startsWith(': answering\n\n')).toBe(true);
+  });
+
+  describe('timeouts', () => {
+    // Behaves like fetch: a pending request or body fails once its signal aborts.
+    const onAbort = (init: RequestInit, fail: (e: Error) => void) => init.signal!.addEventListener('abort', () => fail(new DOMException('aborted', 'AbortError')));
+    beforeEach(() => {
+      TIMEOUTS.upstreamMs = 30;
+    });
+    afterEach(() => {
+      TIMEOUTS.upstreamMs = 45_000;
+    });
+
+    it('ends a stalled stream with a friendly error event instead of hanging', async () => {
+      vi.stubGlobal('fetch', async (_url: string, init: RequestInit) =>
+        new Response(new ReadableStream({ start: (c) => onAbort(init, (e) => c.error(e)) }), { headers: { 'content-type': 'text/event-stream' } }),
+      );
+      const res = await post(body);
+      expect(res.status).toBe(200);
+      expect(await readAll(res)).toEqual([{ error: TIMEOUT_MESSAGE }]);
+    });
+
+    it('returns a 504 with a message when Gemini does not respond at all', async () => {
+      vi.stubGlobal('fetch', (_url: string, init: RequestInit) => new Promise<Response>((_, reject) => onAbort(init, reject)));
+      const res = await post(body);
+      expect(res.status).toBe(504);
+      expect(await res.json()).toEqual({ error: TIMEOUT_MESSAGE, code: 'timeout' });
+    });
   });
 
   it('skips thought parts', async () => {

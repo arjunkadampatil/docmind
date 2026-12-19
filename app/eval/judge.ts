@@ -1,14 +1,15 @@
 // Answer faithfulness with an LLM judge. Generates each answer exactly as /api/chat does (same prompt, same top-6
-// hybrid + MMR passages), then asks Gemini to grade it. Run once; the output is committed as judge-results.json.
+// hybrid + MMR passages, same model fallback), then asks Gemini to grade it. Run once; the output is committed as judge-results.json.
 import { writeFileSync } from 'node:fs';
-import { buildUserMessage, callGemini, geminiText, generationConfig, NOT_FOUND, SYSTEM_PROMPT, type Context } from '../api/chat';
+import { askGemini, buildUserMessage, callGemini, geminiText, MODELS, NOT_FOUND, SYSTEM_PROMPT, TIMEOUTS, type Context } from '../api/chat';
 import { parseCitations } from '../src/lib/citations';
 import { embed, loadCorpus } from './corpus';
 import { QA_PAIRS, UNANSWERABLE } from './qa';
 
 const key = process.env.GEMINI_API_KEY;
 if (!key) throw new Error('Set GEMINI_API_KEY to run the judge.');
-const JUDGE_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+const judgeUrl = (model: string) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+const GRADE_TIMEOUT_MS = 150_000; // offline, so the slower main model gets plenty of time to grade
 const PAUSE_MS = 7000; // stay under the free tier's requests-per-minute limit
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -24,16 +25,13 @@ async function retrieve(question: string): Promise<Context[]> {
   });
 }
 
-async function answer(question: string, contexts: Context[]): Promise<string> {
-  const res = await callGemini(key!, {
-    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-    contents: [{ role: 'user', parts: [{ text: buildUserMessage('qa', question, contexts) }] }],
-    generationConfig: generationConfig('qa'),
-  }, { retries: 5, baseDelayMs: 5000 });
+async function answer(question: string, contexts: Context[]): Promise<{ text: string; model: string }> {
+  const prompt = { systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents: [{ role: 'user' as const, parts: [{ text: buildUserMessage('qa', question, contexts) }] }] };
+  const { res, model } = await askGemini(key!, prompt, 'qa', AbortSignal.timeout(TIMEOUTS.upstreamMs));
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
   let text = '';
   for await (const t of geminiText(res)) text += t;
-  return text.trim();
+  return { text: text.trim(), model };
 }
 
 const JUDGE_PROMPT = `You grade answers produced by a retrieval-augmented assistant. You get numbered context passages, a question,
@@ -43,37 +41,51 @@ a reference answer written by a person, and the assistant's answer. Reply with J
 - correct: true if the answer gives the same key facts as the reference answer (wording may differ; extra supported detail is fine).
 - reason: one short sentence.`;
 
+// Grades with the main model (thinking allowed); Flash-Lite only if the main model fails or times out.
 async function judge(question: string, reference: string, contexts: Context[], reply: string) {
   const passages = contexts.map((c, i) => `[${i + 1}] ${c.text}`).join('\n\n');
-  const res = await callGemini(key!, {
+  const body = {
     systemInstruction: { parts: [{ text: JUDGE_PROMPT }] },
-    contents: [{ role: 'user', parts: [{ text: `Context passages:\n${passages}\n\nQuestion: ${question}\nReference answer: ${reference}\nAssistant answer: ${reply}` }] }],
+    contents: [{ role: 'user' as const, parts: [{ text: `Context passages:\n${passages}\n\nQuestion: ${question}\nReference answer: ${reference}\nAssistant answer: ${reply}` }] }],
     generationConfig: { temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 8192 },
-  }, { retries: 5, baseDelayMs: 5000, url: JUDGE_URL });
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const data = await res.json();
-  const text = (data.candidates?.[0]?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text: string }) => p.text).join('');
-  return JSON.parse(text) as { faithful: boolean; correct: boolean; reason: string };
+  };
+  for (const model of [MODELS.primary, MODELS.fallback]) {
+    try {
+      const res = await callGemini(key!, body, { retries: 3, baseDelayMs: 5000, url: judgeUrl(model), signal: AbortSignal.timeout(GRADE_TIMEOUT_MS) });
+      if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const data = await res.json();
+      const text = (data.candidates?.[0]?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text: string }) => p.text).join('');
+      return { ...(JSON.parse(text) as { faithful: boolean; correct: boolean; reason: string }), grader: model };
+    } catch (e) {
+      if (model === MODELS.fallback) throw e;
+      console.log(`  grader ${model} failed (${(e as Error).message.slice(0, 80)}), using ${MODELS.fallback}`);
+    }
+  }
+  throw new Error('unreachable');
 }
+
+// e.g. "answers by gemini-flash-lite-latest (20) and gemini-flash-latest (8), graded by gemini-flash-latest (25)"
+const count = (xs: string[]) => [...new Set(xs)].map((m) => `${m} (${xs.filter((x) => x === m).length})`).join(' and ');
+const describe = (answeredBy: string[], gradedBy: string[]) => `answers by ${count(answeredBy)}, graded by ${count(gradedBy)}`;
 
 const results = [];
 for (const q of QA_PAIRS) {
   const contexts = await retrieve(q.question);
   const reply = await answer(q.question, contexts);
   await sleep(PAUSE_MS);
-  const grade = await judge(q.question, q.answer, contexts, reply);
+  const grade = await judge(q.question, q.answer, contexts, reply.text);
   await sleep(PAUSE_MS);
-  const citations = parseCitations(reply, contexts.length);
-  results.push({ id: q.id, question: q.question, reference: q.answer, answer: reply, citations, ...grade });
-  console.log(`#${q.id} faithful=${grade.faithful} correct=${grade.correct} citations=${citations.join(',') || '-'}`);
+  const citations = parseCitations(reply.text, contexts.length);
+  results.push({ id: q.id, question: q.question, reference: q.answer, answer: reply.text, answeredBy: reply.model, citations, ...grade });
+  console.log(`#${q.id} faithful=${grade.faithful} correct=${grade.correct} citations=${citations.join(',') || '-'} answer=${reply.model} grader=${grade.grader}`);
 }
 
 const unanswerable = [];
 for (const question of UNANSWERABLE) {
   const reply = await answer(question, await retrieve(question));
   await sleep(PAUSE_MS);
-  unanswerable.push({ question, answer: reply, saidNotFound: reply.includes(NOT_FOUND) });
-  console.log(`unanswerable: ${reply.includes(NOT_FOUND)} - ${question}`);
+  unanswerable.push({ question, answer: reply.text, answeredBy: reply.model, saidNotFound: reply.text.includes(NOT_FOUND) });
+  console.log(`unanswerable: ${reply.text.includes(NOT_FOUND)} - ${question} (${reply.model})`);
 }
 
 const summary = {
@@ -83,7 +95,7 @@ const summary = {
   cited: results.filter((r) => r.citations.length > 0).length,
   notFoundCorrect: unanswerable.filter((u) => u.saidNotFound).length,
   unanswerable: unanswerable.length,
-  model: 'gemini-flash-latest',
+  model: describe([...results.map((r) => r.answeredBy), ...unanswerable.map((u) => u.answeredBy)], results.map((r) => r.grader)),
   date: new Date().toISOString().slice(0, 10),
 };
 console.log(summary);

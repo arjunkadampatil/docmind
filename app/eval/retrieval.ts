@@ -63,7 +63,7 @@ const table = [
   `${chunks.length} chunks in total. Misses: ${misses || 'none'}. Hybrid retrieval ranks the right passage highest (best MRR). MMR trades a little rank for six passages that do not repeat each other, which matters more for summaries and quizzes than for single-fact questions.`,
   '',
   j
-    ? `Answer quality (LLM judge, ${j.model}, run once on ${j.date}): **${j.faithful}/${j.judged} answers faithful** to their passages, ${j.correct}/${j.judged} match the reference answer, ${j.cited}/${j.judged} include citations, and ${j.notFoundCorrect}/${j.unanswerable} out-of-scope questions were correctly answered with "I couldn't find that in your documents."`
+    ? `Answer quality (LLM judge run once on ${j.date}; ${j.model}): **${j.faithful}/${j.judged} answers faithful** to their passages, ${j.correct}/${j.judged} match the reference answer, ${j.cited}/${j.judged} include citations, and ${j.notFoundCorrect}/${j.unanswerable} out-of-scope questions were correctly answered with "I couldn't find that in your documents."`
     : 'Answer faithfulness (LLM judge): not run yet; it needs a valid `GEMINI_API_KEY` (`npm run eval:judge`).',
 ].join('\n');
 const readmeUrl = new URL('../../README.md', import.meta.url);

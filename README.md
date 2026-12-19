@@ -2,7 +2,7 @@
 
 [![Live demo](https://img.shields.io/badge/demo-docmind--arjunkadam.vercel.app-4F46E5?logo=vercel&logoColor=white)](https://docmind-arjunkadam.vercel.app)
 [![CI](https://github.com/arjunkadampatil/docmind/actions/workflows/ci.yml/badge.svg)](https://github.com/arjunkadampatil/docmind/actions/workflows/ci.yml)
-![Unit tests](https://img.shields.io/badge/unit%20tests-123%20passing-brightgreen)
+![Unit tests](https://img.shields.io/badge/unit%20tests-127%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-97%25-brightgreen)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-90%2B-brightgreen)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
@@ -82,7 +82,7 @@ flowchart LR
 | BM25 only | 24/25 (96%) | 0.737 |
 | Vector only | 24/25 (96%) | 0.743 |
 | Hybrid (RRF) | 24/25 (96%) | 0.807 |
-| Hybrid + MMR (app default) | 24/25 (96%) | 0.783 |
+| Hybrid + MMR (app default) | 24/25 (96%) | 0.781 |
 
 62 chunks in total. Misses: #7 ("How does the melted fuel get up the wick to the flame?") is missed by Vector only; #21 ("Which embedding model does DocMind use and how large are its vectors?") is missed by BM25 only, Hybrid (RRF), Hybrid + MMR (app default). Hybrid retrieval ranks the right passage highest (best MRR). MMR trades a little rank for six passages that do not repeat each other, which matters more for summaries and quizzes than for single-fact questions.
 
@@ -152,8 +152,8 @@ Streams an answer grounded in the passages you send.
 ```
 
 - `mode`: `qa`, `summary` or `quiz`. `contexts`: 1 to 12 passages, 4,000 characters each, 32,000 in total. `history`: up to 6 turns. `question`: up to 1,000 characters. Bodies over 64 KB are rejected.
-- Response: `text/event-stream` with `data: {"delta":"..."}` events, then `data: {"done":true}` (or `data: {"error":"..."}` if the stream breaks).
-- Errors (JSON `{ "error", "code" }`): `400` invalid input, `413` too large, `429` rate limit (`rate`, 15 requests per 10 minutes) or Gemini quota (`quota`), `503` no key configured (`disabled`) or Gemini overloaded (`busy`), `502` upstream failure.
+- Response: `text/event-stream` that opens with a `: answering` comment, then `data: {"delta":"..."}` events and `data: {"done":true}` (or `data: {"error":"..."}` if the stream breaks or Gemini takes longer than 45 seconds). Gemini's "thinking" is turned off so the first words arrive within a few seconds.
+- Errors (JSON `{ "error", "code" }`): `400` invalid input, `413` too large, `429` rate limit (`rate`, 15 requests per 10 minutes) or Gemini quota (`quota`), `503` no key configured (`disabled`) or Gemini overloaded (`busy`), `504` no response from Gemini within 45 seconds (`timeout`), `502` upstream failure.
 
 ### `GET /api/chat`
 
@@ -167,7 +167,7 @@ Safety rules: http and https only, ports 80 and 443 only, no credentials in the 
 
 ## Tests
 
-**123 Vitest tests** (97% line coverage of `src/lib` and `api`) and **6 Playwright runs** (3 tests at desktop size and 360 px). Lighthouse on the production build: 99 performance on mobile and 100 on desktop, 100 accessibility, best practices and SEO, on both pages.
+**127 Vitest tests** (97% line coverage of `src/lib` and `api`) and **6 Playwright runs** (3 tests at desktop size and 360 px). Lighthouse on the production build: 99 performance on mobile and 100 on desktop, 100 accessibility, best practices and SEO, on both pages.
 
 ```bash
 npm test                         # unit + component

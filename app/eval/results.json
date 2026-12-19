@@ -30,7 +30,7 @@
    "method": "Hybrid + MMR (app default)",
    "hits": 24,
    "hitRate": 0.96,
-   "mrr": 0.7833
+   "mrr": 0.7813
   }
  ],
  "perQuestion": [
@@ -261,7 +261,7 @@
     "BM25 only": 2,
     "Vector only": 2,
     "Hybrid (RRF)": 2,
-    "Hybrid + MMR (app default)": 4
+    "Hybrid + MMR (app default)": 5
    }
   },
   {

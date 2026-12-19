@@ -1,6 +1,6 @@
 // Answer faithfulness with an LLM judge. Generates each answer exactly as /api/chat does (same prompt, same top-6
 // hybrid + MMR passages, same model fallback), then asks Gemini to grade it. Run once; the output is committed as judge-results.json.
-import { writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { askGemini, buildUserMessage, callGemini, geminiText, MODELS, NOT_FOUND, SYSTEM_PROMPT, TIMEOUTS, type Context } from '../api/chat';
 import { parseCitations } from '../src/lib/citations';
 import { embed, loadCorpus } from './corpus';
@@ -12,6 +12,24 @@ const judgeUrl = (model: string) => `https://generativelanguage.googleapis.com/v
 const GRADE_TIMEOUT_MS = 150_000; // offline, so the slower main model gets plenty of time to grade
 const PAUSE_MS = 7000; // stay under the free tier's requests-per-minute limit
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// Network errors (not HTTP errors) are retried a few times; progress is saved after every question so a run can resume.
+async function retrying<T>(fn: () => Promise<T>, tries = 4): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= tries || /^Gemini \d+/.test((e as Error).message)) throw e;
+      console.log(`  network error (${(e as Error).message}), retrying`);
+      await sleep(10_000 * i);
+    }
+  }
+}
+const PROGRESS = new URL('./.cache/judge-progress.json', import.meta.url);
+mkdirSync(new URL('./.cache/', import.meta.url), { recursive: true });
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const saved: { results: any[]; unanswerable: any[] } = existsSync(PROGRESS) ? JSON.parse(readFileSync(PROGRESS, 'utf8')) : { results: [], unanswerable: [] };
+const save = () => writeFileSync(PROGRESS, JSON.stringify(saved));
 
 const { docs, chunks, index } = await loadCorpus();
 const titles = new Map(docs.map((d) => [d.id, d.title]));
@@ -68,23 +86,28 @@ async function judge(question: string, reference: string, contexts: Context[], r
 const count = (xs: string[]) => [...new Set(xs)].map((m) => `${m} (${xs.filter((x) => x === m).length})`).join(' and ');
 const describe = (answeredBy: string[], gradedBy: string[]) => `answers by ${count(answeredBy)}, graded by ${count(gradedBy)}`;
 
-const results = [];
+const results = saved.results;
 for (const q of QA_PAIRS) {
+  if (results.some((r) => r.id === q.id)) continue;
   const contexts = await retrieve(q.question);
-  const reply = await answer(q.question, contexts);
+  const reply = await retrying(() => answer(q.question, contexts));
   await sleep(PAUSE_MS);
-  const grade = await judge(q.question, q.answer, contexts, reply.text);
+  const grade = await retrying(() => judge(q.question, q.answer, contexts, reply.text));
   await sleep(PAUSE_MS);
   const citations = parseCitations(reply.text, contexts.length);
   results.push({ id: q.id, question: q.question, reference: q.answer, answer: reply.text, answeredBy: reply.model, citations, ...grade });
+  save();
   console.log(`#${q.id} faithful=${grade.faithful} correct=${grade.correct} citations=${citations.join(',') || '-'} answer=${reply.model} grader=${grade.grader}`);
 }
 
-const unanswerable = [];
+const unanswerable = saved.unanswerable;
 for (const question of UNANSWERABLE) {
-  const reply = await answer(question, await retrieve(question));
+  if (unanswerable.some((u) => u.question === question)) continue;
+  const contexts = await retrieve(question);
+  const reply = await retrying(() => answer(question, contexts));
   await sleep(PAUSE_MS);
   unanswerable.push({ question, answer: reply.text, answeredBy: reply.model, saidNotFound: reply.text.includes(NOT_FOUND) });
+  save();
   console.log(`unanswerable: ${reply.text.includes(NOT_FOUND)} - ${question} (${reply.model})`);
 }
 

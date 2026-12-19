@@ -86,7 +86,7 @@ flowchart LR
 
 61 chunks in total. Misses: #7 ("How does the melted fuel get up the wick to the flame?") is missed by Vector only. Hybrid retrieval ranks the right passage highest (best MRR). MMR trades a little rank for six passages that do not repeat each other, which matters more for summaries and quizzes than for single-fact questions.
 
-Answer faithfulness (LLM judge): not run yet; it needs a valid `GEMINI_API_KEY` (`npm run eval:judge`).
+Answer quality (LLM judge run once on 2026-12-19; answers by gemini-flash-lite-latest (28), graded by gemini-flash-lite-latest (25)): **25/25 answers faithful** to their passages, 25/25 match the reference answer, 25/25 include citations, and 3/3 out-of-scope questions were correctly answered with "I couldn't find that in your documents." The same model wrote and graded the answers, so read this as a sanity check rather than an independent measure.
 <!-- eval:end -->
 
 Reproduce with `npm run eval` (retrieval, runs the same chunker, BM25 and embedding model in Node, no API key) and `npm run eval:judge` (needs `GEMINI_API_KEY`; it was run once and its output is committed in [app/eval/judge-results.json](app/eval/judge-results.json)).

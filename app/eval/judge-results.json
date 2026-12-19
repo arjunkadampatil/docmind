@@ -1,0 +1,388 @@
+{
+ "summary": {
+  "judged": 25,
+  "faithful": 25,
+  "correct": 25,
+  "cited": 25,
+  "notFoundCorrect": 3,
+  "unanswerable": 3,
+  "model": "answers by gemini-flash-lite-latest (28), graded by gemini-flash-lite-latest (25)",
+  "date": "2026-12-19"
+ },
+ "results": [
+  {
+   "id": 1,
+   "question": "How are the candles called dips made?",
+   "reference": "Lengths of cotton are hung by a loop, dipped into melted tallow, cooled and re-dipped until tallow builds up round the cotton.",
+   "answer": "Candles called dips are made by cutting lengths of cotton, hanging them up by a loop, dipping them into melted tallow, taking them out to cool, and then re-dipping them until enough tallow has accumulated around the cotton [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant's answer accurately and faithfully describes the process of making dip candles based on the provided text.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 2,
+   "question": "Which old candle had been sunk in the sea for many years and still burned?",
+   "reference": "A candle taken out of the Royal George, said to be by Colonel Pasley.",
+   "answer": "A candle taken out of the *Royal George* by Colonel Pasley had been sunk in the sea for many years, and when lighted, it still burned regularly while its tallow resumed its natural condition upon being fused [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant's answer accurately captures the details from the text about the candle from the Royal George.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 3,
+   "question": "How is tallow turned into stearic acid for stearin candles?",
+   "reference": "The tallow is boiled with quick-lime into a soap, the soap is decomposed by sulphuric acid, leaving stearic acid and glycerin; the oil is then pressed out.",
+   "answer": "To convert tallow into stearic acid for stearin candles, the following process is used:\n\n* The fat or tallow is first boiled with quick-lime to form a soap [1].\n* The soap is then decomposed using sulphuric acid, which removes the lime and rearranges the fat into stearic acid (while also producing glycerin) [1].\n* The oil is pressed out of the mixture through a series of pressed cakes to remove impurities [1].\n* Finally, the resulting substance is melted and cast into candles [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately and completely describes the process of converting tallow into stearic acid based on the provided text.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 4,
+   "question": "Can a wax candle be made by casting it in a mould?",
+   "reference": "No. A wax candle can never be cast; wax is poured over hung cottons in coats and then rolled.",
+   "answer": "No, a wax candle can never be cast [1]. Wax is a material that melts easily and burns well, but it cannot be cast and must be made through a particular process instead [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant correctly states that a wax candle cannot be cast, citing the correct context and giving the key facts.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 5,
+   "question": "Why does Faraday say the fluted, decorated candles are bad candles?",
+   "reference": "Because of their external shape: they cannot form a regular cup, so they gutter.",
+   "answer": "Faraday states that fluted, decorated candles are bad candles because of their external shape [1]. When using these types of refined and ornamented candles, one is obliged to sacrifice a little in utility [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant correctly notes that Faraday considers them bad due to their external shape and a sacrifice in utility, which is supported by the text.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 6,
+   "question": "Why does a burning candle form a cup at the top?",
+   "reference": "The ascending current of air caused by the flame's heat cools the outside edge, so the edge stays solid while the inside melts.",
+   "answer": "A burning candle forms a cup because an ascending current of air moves upward due to the heat produced by the candle [2]. This regular stream of air plays upon all sides of the candle and cools the exterior wax, tallow, or fuel, keeping the edge much cooler than the inner part, which is melted by the flame [2].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    2
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately explains that the ascending current of air cools the exterior of the candle while the inside melts, which matches the reference answer and context.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 7,
+   "question": "How does the melted fuel get up the wick to the flame?",
+   "reference": "By capillary attraction, the same action that makes a towel wet.",
+   "answer": "The melted fuel ascends the wick through capillary attraction, which is the mutual attraction of the particles for each other and for the cotton [3][5]. This allows the particles to travel to the top, where they are gradually burned [3].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    3,
+    5
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately explains that fuel ascends the wick via capillary attraction based on the provided text.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 8,
+   "question": "Why does the flame not burn all the way down the side of the wick?",
+   "reference": "Because the melted tallow extinguishes the flame; an upside-down candle goes out for the same reason.",
+   "answer": "The flame does not burn all the way down the side of the wick because the melted tallow extinguishes it [1]. Specifically, the flame does not have enough time to make the fuel hot enough to burn there, unlike at the top where the fuel is carried in small quantities into the wick and is fully exposed to the heat [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately explains why the flame doesn't burn down the side of the wick using details directly supported by the context.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 9,
+   "question": "What surprising thing does the shadow of a candle flame show?",
+   "reference": "The part that looks darkest in the shadow is really the brightest part of the flame; the shadow also shows the ascending current of hot air.",
+   "answer": "The shadow of a candle flame shows something streaming round the flame that is not part of the flame itself, but is ascending and drawing the flame upwards [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant's answer accurately captures a key detail mentioned in the text about what the shadow shows (something streaming around the flame ascending and drawing it upwards), which is supported by the provided context.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 10,
+   "question": "In the game of snapdragon, what makes the flame break into tongues?",
+   "reference": "Air creeping in irregularly over the edge of the dish, so the flame cannot flow in one uniform stream.",
+   "answer": "In the game of snapdragon, the flame breaks into a variety of forms and tongues because the air flows in so irregularly over the edge of the dish [1]. This irregularity is caused by the force of the current and the uneven action of the flame, preventing the air from flowing in one uniform stream [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately explains that irregular air flow and currents cause the flame to break into tongues, matching the reference answer and context.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 11,
+   "question": "Where does photosynthesis take place in plant and algae cells?",
+   "reference": "In organelles called chloroplasts.",
+   "answer": "In plants and algae, photosynthesis takes place inside organelles called chloroplasts [1][2]. Specifically, within the chloroplast, the site of photosynthesis is stacks of flattened disks called thylakoids (grana) that are embedded within the aqueous fluid known as the stroma [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1,
+    2
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant correctly states that photosynthesis takes place in chloroplasts and provides additional accurate details from the text about thylakoids and stroma.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 12,
+   "question": "Why are most plants green?",
+   "reference": "Chlorophyll does not absorb the green part of the light spectrum; it is reflected.",
+   "answer": "Most plants are green because the green part of the light spectrum is not absorbed by chlorophyll, but is instead reflected [2].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    2
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately explains why plants are green based on the text.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 13,
+   "question": "Which enzyme captures carbon dioxide in the Calvin cycle?",
+   "reference": "RuBisCO.",
+   "answer": "The enzyme that captures carbon dioxide in the light-independent reactions (the Calvin cycle) is RuBisCO [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant correctly identifies RuBisCO as the enzyme that captures carbon dioxide, matching the reference answer and supported by the text.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 14,
+   "question": "How efficiently do plants usually convert light into chemical energy?",
+   "reference": "About 3 to 6 percent.",
+   "answer": "Plants usually convert light into chemical energy with a photosynthetic efficiency of 3–6% [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately states that plants convert light into chemical energy with an efficiency of 3-6%, matching both the context and the reference answer.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 15,
+   "question": "When do CAM plants such as cacti fix carbon dioxide?",
+   "reference": "At night, when their stomata are open.",
+   "answer": "CAM plants, such as cacti and most succulents, fix carbon dioxide at night when their stomata are open [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately answers that CAM plants fix carbon dioxide at night when their stomata are open, perfectly matching the context and reference answer.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 16,
+   "question": "How old are the oldest fossils thought to be of photosynthetic organisms?",
+   "reference": "About 3.4 billion years old.",
+   "answer": "Fossils of what are thought to be filamentous photosynthetic organisms have been dated at 3.4 billion years old [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately states that the fossils are dated at 3.4 billion years old, matching both the context and the reference answer.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 17,
+   "question": "Who showed with isotopes that the oxygen released in photosynthesis comes from water?",
+   "reference": "Samuel Ruben and Martin Kamen.",
+   "answer": "Samuel Ruben and Martin Kamen used radioactive isotopes to determine that the oxygen liberated in photosynthesis comes from water [2].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    2
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant correctly identifies Samuel Ruben and Martin Kamen as the ones who used isotopes to determine that oxygen liberated in photosynthesis comes from water, perfectly matching the reference answer and supported by the text.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 18,
+   "question": "Who proposed the term photosynthesis, and when?",
+   "reference": "The American botanist Charles Reid Barnes, in 1893.",
+   "answer": "American botanist Charles Reid Barnes proposed the term photosynthesis in 1893 [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately answers who proposed the term photosynthesis and when, fully supported by the text.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 19,
+   "question": "What are the four main factors that influence photosynthesis?",
+   "reference": "Light irradiance and wavelength, water absorption, carbon dioxide concentration, and temperature.",
+   "answer": "The four main factors that influence photosynthesis are:\n\n* Light irradiance and wavelength [1]\n* Water absorption [1]\n* Carbon dioxide concentration [1]\n* Temperature [1]",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant correctly listed the four main factors of photosynthesis as stated in the context.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 20,
+   "question": "Why is the RuBisCO salvage pathway called photorespiration?",
+   "reference": "Because it consumes oxygen in a light-dependent way and releases carbon dioxide.",
+   "answer": "The salvaging pathway for the products of RuBisCO oxygenase activity is called photorespiration because it is characterized by light-dependent oxygen consumption and the release of carbon dioxide [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately explains why the pathway is called photorespiration using details directly from the text.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 21,
+   "question": "Which embedding model does DocMind use and how large are its vectors?",
+   "reference": "all-MiniLM-L6-v2, 8-bit quantized, with 384-dimensional vectors, run with transformers.js in a Web Worker.",
+   "answer": "DocMind uses the `all-MiniLM-L6-v2` embedding model (specifically an 8-bit quantized version with 384 dimensions) through transformers.js running in a Web Worker [1][5].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1,
+    5
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately identifies the embedding model, its quantization level, dimensions, and execution method as stated in the context.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 22,
+   "question": "What does DocMind send to the server when I ask a question?",
+   "reference": "Only the six most relevant passages, the question and the last few chat turns; documents themselves stay in the browser.",
+   "answer": "When you ask a question, DocMind sends the **six most relevant passages** along with the question and the last few chat turns to the serverless function [1].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant accurately states that DocMind sends the six most relevant passages, the question, and the last few chat turns to the serverless function, which is supported by the context.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 23,
+   "question": "How are the BM25 and vector results combined?",
+   "reference": "With Reciprocal Rank Fusion (k = 60), then optionally MMR re-ranking for diversity.",
+   "answer": "The BM25 and vector results are combined using Reciprocal Rank Fusion (RRF), after which MMR (Maximal Marginal Relevance) picks 6 diverse passages from the fused list [1][4].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    1,
+    4
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant correctly explains that Reciprocal Rank Fusion and MMR are used to combine and select the results, matching the reference answer and context.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 24,
+   "question": "How many chat requests can one IP make?",
+   "reference": "15 requests per 10 minutes.",
+   "answer": "One IP can make 15 chat requests per 10 minutes [5].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    5
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant correctly states the rate limit for chat requests as 15 requests per 10 minutes based on the context.",
+   "grader": "gemini-flash-lite-latest"
+  },
+  {
+   "id": 25,
+   "question": "What is the largest file I can upload?",
+   "reference": "15 MB per file.",
+   "answer": "The largest file you can upload is up to 15 MB [2].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "citations": [
+    2
+   ],
+   "faithful": true,
+   "correct": true,
+   "reason": "The assistant correctly identified the maximum file size as 15 MB using the provided context.",
+   "grader": "gemini-flash-lite-latest"
+  }
+ ],
+ "unanswerable": [
+  {
+   "question": "What is the boiling point of tungsten?",
+   "answer": "I couldn't find that in your documents. The provided passages cover the history and chemistry of candles (including stearin, tallow, capillary attraction, and flame behavior) as well as the experimental history and mechanisms of photosynthesis.",
+   "answeredBy": "gemini-flash-lite-latest",
+   "saidNotFound": true
+  },
+  {
+   "question": "Who won the 2018 FIFA World Cup?",
+   "answer": "I couldn't find that in your documents. The provided documents cover Michael Faraday's 1861 lectures on the chemical history of a candle, the process of photosynthesis and the Calvin cycle, and documentation for the DocMind application.",
+   "answeredBy": "gemini-flash-lite-latest",
+   "saidNotFound": true
+  },
+  {
+   "question": "How much does a DocMind Pro subscription cost per month?",
+   "answer": "I couldn't find that in your documents. The provided documents describe DocMind as a free retrieval-augmented generation app that runs in the browser, utilizes free hosting with no vector database or model server, and mentions available free keys from Google AI Studio, but they do not mention any paid Pro subscription costs [1][4][5].",
+   "answeredBy": "gemini-flash-lite-latest",
+   "saidNotFound": true
+  }
+ ]
+}

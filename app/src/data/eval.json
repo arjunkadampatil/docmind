@@ -21,5 +21,15 @@
    "hitRate": 1,
    "mrr": 0.8013
   }
- ]
+ ],
+ "faithfulness": {
+  "judged": 25,
+  "faithful": 25,
+  "correct": 25,
+  "cited": 25,
+  "notFoundCorrect": 3,
+  "unanswerable": 3,
+  "model": "answers by gemini-flash-lite-latest (28), graded by gemini-flash-lite-latest (25)",
+  "date": "2026-12-19"
+ }
 }

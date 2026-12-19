@@ -5,7 +5,7 @@ import { CHUNK_TOKENS, OVERLAP_TOKENS } from '../lib/chunk';
 import { TOP_K } from '../lib/retrieve';
 
 interface Row { method: string; hitRate: number; mrr: number }
-interface EvalSummary { pending?: boolean; questions?: number; rows?: Row[]; faithfulness?: { faithful: number; judged: number; correct: number; notFoundCorrect?: number } }
+interface EvalSummary { pending?: boolean; questions?: number; rows?: Row[]; faithfulness?: { faithful: number; judged: number; correct: number; notFoundCorrect?: number; model?: string } }
 const e = evalData as EvalSummary;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
@@ -81,6 +81,7 @@ export default function About() {
               <p className="mt-3 text-sm">
                 Answer faithfulness (LLM judge): <strong>{e.faithfulness.faithful}/{e.faithfulness.judged}</strong> answers fully supported by their cited passages;{' '}
                 {e.faithfulness.correct}/{e.faithfulness.judged} matched the reference answer.
+                {e.faithfulness.model && <> Judged once with Gemini ({e.faithfulness.model}); the model mostly grades its own answers, so this is a sanity check, not an independent measure.</>}
               </p>
             )}
           </>

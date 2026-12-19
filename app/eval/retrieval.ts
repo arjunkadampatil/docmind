@@ -55,6 +55,8 @@ const misses = perQuestion
   .filter((p) => Object.values(p.ranks).includes(null))
   .map((p) => `#${p.id} ("${p.question}") is missed by ${Object.entries(p.ranks).filter(([, v]) => v === null).map(([m]) => m).join(', ')}`)
   .join('; ');
+// "answers by X (n), graded by X (m)" with one model on both sides.
+const selfGraded = (model: string) => /^answers by (\S+) \(\d+\), graded by \1 \(\d+\)$/.test(model);
 const table = [
   '| Retrieval method | Hit rate @6 | MRR |',
   '|---|---|---|',
@@ -63,7 +65,7 @@ const table = [
   `${chunks.length} chunks in total. Misses: ${misses || 'none'}. Hybrid retrieval ranks the right passage highest (best MRR). MMR trades a little rank for six passages that do not repeat each other, which matters more for summaries and quizzes than for single-fact questions.`,
   '',
   j
-    ? `Answer quality (LLM judge run once on ${j.date}; ${j.model}): **${j.faithful}/${j.judged} answers faithful** to their passages, ${j.correct}/${j.judged} match the reference answer, ${j.cited}/${j.judged} include citations, and ${j.notFoundCorrect}/${j.unanswerable} out-of-scope questions were correctly answered with "I couldn't find that in your documents."`
+    ? `Answer quality (LLM judge run once on ${j.date}; ${j.model}): **${j.faithful}/${j.judged} answers faithful** to their passages, ${j.correct}/${j.judged} match the reference answer, ${j.cited}/${j.judged} include citations, and ${j.notFoundCorrect}/${j.unanswerable} out-of-scope questions were correctly answered with "I couldn't find that in your documents."${selfGraded(j.model) ? ' The same model wrote and graded the answers, so read this as a sanity check rather than an independent measure.' : ''}`
     : 'Answer faithfulness (LLM judge): not run yet; it needs a valid `GEMINI_API_KEY` (`npm run eval:judge`).',
 ].join('\n');
 const readmeUrl = new URL('../../README.md', import.meta.url);

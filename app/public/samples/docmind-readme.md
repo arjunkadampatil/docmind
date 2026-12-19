@@ -2,7 +2,7 @@
 
 [![Live demo](https://img.shields.io/badge/demo-docmind--arjunkadam.vercel.app-4F46E5?logo=vercel&logoColor=white)](https://docmind-arjunkadam.vercel.app)
 [![CI](https://github.com/arjunkadampatil/docmind/actions/workflows/ci.yml/badge.svg)](https://github.com/arjunkadampatil/docmind/actions/workflows/ci.yml)
-![Unit tests](https://img.shields.io/badge/unit%20tests-127%20passing-brightgreen)
+![Unit tests](https://img.shields.io/badge/unit%20tests-129%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-97%25-brightgreen)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-90%2B-brightgreen)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
@@ -35,7 +35,7 @@ This design also keeps the app on free hosting: there is no vector database and 
 | **Clickable citations** | Each citation opens the exact chunk, with the page number highlighted and the question's words marked in the text. |
 | **Whole-document tools** | "Summarize" and "10 quiz questions" buttons on every document, plus "Ask only this doc" to scope a question to one file. |
 | **Chat** | Answers stream in as they are written (Server-Sent Events) and render as Markdown. The last 3 question-and-answer turns are sent as memory, so follow-up questions work. Copy button on every answer. |
-| **Free-tier friendly** | The chat function retries on 429 and 503 with exponential backoff and shows a friendly message when the free Gemini quota is used up. Per-IP rate limits on both functions. |
+| **Free-tier friendly** | Answers come from `gemini-flash-latest`; if it has not started answering within 6 seconds (its free-tier latency swings from 2 s to over a minute) or is over quota, the request moves to `gemini-flash-lite-latest`, which answers in under a second. Retries on 429 and 503 with exponential backoff, a 45-second limit with a friendly message, and per-IP rate limits on both functions. |
 | **Polish** | Light and dark mode, responsive down to 360 px, keyboard and screen-reader friendly, strict Content Security Policy, no third-party requests from the page. |
 
 <table>
@@ -62,7 +62,7 @@ flowchart LR
   end
   subgraph Vercel functions
     FU[/api/fetch-url/] -->|readable text| P
-    CH[/api/chat/] --> G[Gemini<br/>gemini-flash-latest]
+    CH[/api/chat/] --> G[Gemini<br/>flash-latest, Flash-Lite fallback]
   end
 ```
 
@@ -141,7 +141,7 @@ Streams an answer grounded in the passages you send.
 ```
 
 - `mode`: `qa`, `summary` or `quiz`. `contexts`: 1 to 12 passages, 4,000 characters each, 32,000 in total. `history`: up to 6 turns. `question`: up to 1,000 characters. Bodies over 64 KB are rejected.
-- Response: `text/event-stream` that opens with a `: answering` comment, then `data: {"delta":"..."}` events and `data: {"done":true}` (or `data: {"error":"..."}` if the stream breaks or Gemini takes longer than 45 seconds). Gemini's "thinking" is turned off so the first words arrive within a few seconds.
+- Response: `text/event-stream` that opens with a `: answering` comment, then `data: {"delta":"..."}` events and `data: {"done":true}` (or `data: {"error":"..."}` if the stream breaks or Gemini takes longer than 45 seconds). Gemini's "thinking" is turned off, and the `x-docmind-model` header says which model answered (`gemini-flash-latest`, or `gemini-flash-lite-latest` when the main model is slow or over quota).
 - Errors (JSON `{ "error", "code" }`): `400` invalid input, `413` too large, `429` rate limit (`rate`, 15 requests per 10 minutes) or Gemini quota (`quota`), `503` no key configured (`disabled`) or Gemini overloaded (`busy`), `504` no response from Gemini within 45 seconds (`timeout`), `502` upstream failure.
 
 ### `GET /api/chat`
@@ -156,7 +156,7 @@ Safety rules: http and https only, ports 80 and 443 only, no credentials in the 
 
 ## Tests
 
-**127 Vitest tests** (97% line coverage of `src/lib` and `api`) and **6 Playwright runs** (3 tests at desktop size and 360 px). Lighthouse on the production build: 99 performance on mobile and 100 on desktop, 100 accessibility, best practices and SEO, on both pages.
+**129 Vitest tests** (97% line coverage of `src/lib` and `api`) and **6 Playwright runs** (3 tests at desktop size and 360 px). Lighthouse on the production build: 99 performance on mobile and 100 on desktop, 100 accessibility, best practices and SEO, on both pages.
 
 ```bash
 npm test                         # unit + component

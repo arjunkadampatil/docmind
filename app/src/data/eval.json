@@ -3,23 +3,23 @@
  "rows": [
   {
    "method": "BM25 only",
-   "hitRate": 0.96,
-   "mrr": 0.7367
+   "hitRate": 1,
+   "mrr": 0.78
   },
   {
    "method": "Vector only",
    "hitRate": 0.96,
-   "mrr": 0.7433
+   "mrr": 0.74
   },
   {
    "method": "Hybrid (RRF)",
-   "hitRate": 0.96,
-   "mrr": 0.8067
+   "hitRate": 1,
+   "mrr": 0.8267
   },
   {
    "method": "Hybrid + MMR (app default)",
-   "hitRate": 0.96,
-   "mrr": 0.7813
+   "hitRate": 1,
+   "mrr": 0.8013
   }
  ]
 }

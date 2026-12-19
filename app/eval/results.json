@@ -1,36 +1,36 @@
 {
  "questions": 25,
  "topK": 6,
- "chunks": 62,
+ "chunks": 61,
  "chunksPerDoc": {
   "sample-candle": 19,
   "sample-photosynthesis": 33,
-  "sample-readme": 10
+  "sample-readme": 9
  },
  "rows": [
   {
    "method": "BM25 only",
-   "hits": 24,
-   "hitRate": 0.96,
-   "mrr": 0.7367
+   "hits": 25,
+   "hitRate": 1,
+   "mrr": 0.78
   },
   {
    "method": "Vector only",
    "hits": 24,
    "hitRate": 0.96,
-   "mrr": 0.7433
+   "mrr": 0.74
   },
   {
    "method": "Hybrid (RRF)",
-   "hits": 24,
-   "hitRate": 0.96,
-   "mrr": 0.8067
+   "hits": 25,
+   "hitRate": 1,
+   "mrr": 0.8267
   },
   {
    "method": "Hybrid + MMR (app default)",
-   "hits": 24,
-   "hitRate": 0.96,
-   "mrr": 0.7813
+   "hits": 25,
+   "hitRate": 1,
+   "mrr": 0.8013
   }
  ],
  "perQuestion": [
@@ -238,10 +238,10 @@
    "id": 21,
    "question": "Which embedding model does DocMind use and how large are its vectors?",
    "ranks": {
-    "BM25 only": null,
-    "Vector only": 4,
-    "Hybrid (RRF)": null,
-    "Hybrid + MMR (app default)": null
+    "BM25 only": 1,
+    "Vector only": 1,
+    "Hybrid (RRF)": 1,
+    "Hybrid + MMR (app default)": 1
    }
   },
   {
@@ -259,9 +259,9 @@
    "question": "How are the BM25 and vector results combined?",
    "ranks": {
     "BM25 only": 2,
-    "Vector only": 2,
+    "Vector only": 3,
     "Hybrid (RRF)": 2,
-    "Hybrid + MMR (app default)": 5
+    "Hybrid + MMR (app default)": 4
    }
   },
   {
@@ -269,19 +269,19 @@
    "question": "How many chat requests can one IP make?",
    "ranks": {
     "BM25 only": 2,
-    "Vector only": 1,
-    "Hybrid (RRF)": 1,
-    "Hybrid + MMR (app default)": 1
+    "Vector only": 3,
+    "Hybrid (RRF)": 2,
+    "Hybrid + MMR (app default)": 5
    }
   },
   {
    "id": 25,
    "question": "What is the largest file I can upload?",
    "ranks": {
-    "BM25 only": 4,
+    "BM25 only": 3,
     "Vector only": 1,
     "Hybrid (RRF)": 2,
-    "Hybrid + MMR (app default)": 4
+    "Hybrid + MMR (app default)": 2
    }
   }
  ]

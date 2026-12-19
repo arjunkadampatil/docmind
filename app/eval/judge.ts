@@ -1,7 +1,7 @@
 // Answer faithfulness with an LLM judge. Generates each answer exactly as /api/chat does (same prompt, same top-6
 // hybrid + MMR passages), then asks Gemini to grade it. Run once; the output is committed as judge-results.json.
 import { writeFileSync } from 'node:fs';
-import { buildUserMessage, callGemini, geminiText, NOT_FOUND, SYSTEM_PROMPT, type Context } from '../api/chat';
+import { buildUserMessage, callGemini, geminiText, generationConfig, NOT_FOUND, SYSTEM_PROMPT, type Context } from '../api/chat';
 import { parseCitations } from '../src/lib/citations';
 import { embed, loadCorpus } from './corpus';
 import { QA_PAIRS, UNANSWERABLE } from './qa';
@@ -28,7 +28,7 @@ async function answer(question: string, contexts: Context[]): Promise<string> {
   const res = await callGemini(key!, {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents: [{ role: 'user', parts: [{ text: buildUserMessage('qa', question, contexts) }] }],
-    generationConfig: { temperature: 0.2, maxOutputTokens: 4096 },
+    generationConfig: generationConfig('qa'),
   }, { retries: 5, baseDelayMs: 5000 });
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
   let text = '';
@@ -48,7 +48,7 @@ async function judge(question: string, reference: string, contexts: Context[], r
   const res = await callGemini(key!, {
     systemInstruction: { parts: [{ text: JUDGE_PROMPT }] },
     contents: [{ role: 'user', parts: [{ text: `Context passages:\n${passages}\n\nQuestion: ${question}\nReference answer: ${reference}\nAssistant answer: ${reply}` }] }],
-    generationConfig: { temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 2048 },
+    generationConfig: { temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 8192 },
   }, { retries: 5, baseDelayMs: 5000, url: JUDGE_URL });
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const data = await res.json();

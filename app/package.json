@@ -14,7 +14,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "eval": "tsx eval/retrieval.ts",
-    "eval:judge": "tsx eval/judge.ts",
+    "eval:judge": "tsx --env-file-if-exists=.env.local eval/judge.ts",
     "data:model": "node scripts/fetch-model.mjs",
     "data:samples": "tsx scripts/build-samples.ts",
     "screenshots": "tsx scripts/screenshots.ts"
